@@ -12,6 +12,22 @@ export const consumePreferCleanSignIn = () => {
   return value;
 };
 
+// Interface choices of this browser, not account data: they survive the logout. Without the app type
+// the admin portal falls back to ADMIN on the next load.
+const KEPT_ON_LOGOUT = ["app-type", "admin-app-type", "controleonline.manager-preview.mode"];
+
+const clearStorageOnLogout = () => {
+  const kept = KEPT_ON_LOGOUT.map(key => [key, localStorage.getItem(key)]);
+  localStorage.clear();
+  kept.forEach(([key, value]) => {
+    if (value !== null && value !== undefined) localStorage.setItem(key, value);
+  });
+};
+
+// Only an answer of the API rejects the session; network failures and 5xx (a deploy) do not.
+const isSessionRejected = error =>
+  [401, 403, 404].includes(Number(error?.status ?? error?.response?.status));
+
 const clearStoredSession = (commit) => {
   localStorage.removeItem("session");
   commit(types.LOGIN_SET_USER, null);
@@ -128,15 +144,18 @@ export const restoreSession = async ({ commit }) => {
 
   try {
     await fetchPeopleStatus(session.people);
-    commit(types.LOGIN_SET_USER, session);
-    commit(types.LOGIN_SET_IS_LOGGED, true);
-    return session;
-  } catch {
-    clearStoredSession(commit);
-    return null;
-  } finally {
-    commit(types.LOGIN_SET_SESSION_CHECKED, true);
+  } catch (error) {
+    if (isSessionRejected(error)) {
+      clearStoredSession(commit);
+      commit(types.LOGIN_SET_SESSION_CHECKED, true);
+      return null;
+    }
   }
+
+  commit(types.LOGIN_SET_USER, session);
+  commit(types.LOGIN_SET_IS_LOGGED, true);
+  commit(types.LOGIN_SET_SESSION_CHECKED, true);
+  return session;
 };
 
 export const gSignIn = ({ commit }, values) => {
@@ -284,13 +303,15 @@ export const logOut = ({ commit }) => {
   commit(types.LOGIN_SET_SESSION_CHECKED, true);
 
   if (clearManagerPushTokenPromise?.finally) {
+    const loggedOutSession = localStorage.getItem("session");
     clearManagerPushTokenPromise.finally(() => {
-      localStorage.clear();
+      // Someone may have signed in again meanwhile: never wipe the new session.
+      if (localStorage.getItem("session") === loggedOutSession) clearStorageOnLogout();
     });
     return;
   }
 
-  localStorage.clear();
+  clearStorageOnLogout();
 };
 
 export const setIndexRoute = ({ commit }, indexRoute) => {
