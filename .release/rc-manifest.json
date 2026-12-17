@@ -1,13 +1,15 @@
 {
-  "version": "1.0.115",
+  "version": "1.0.124",
   "rc": 1,
-  "branch": "rc/1.0.115-rc.1",
-  "baseMaster": "c6a931838fa301b757a25468be8470892c2d61d8",
+  "branch": "rc/1.0.124-rc.1",
+  "baseMaster": "9bfe06ae95d5be957dfdde4626768c9f96868546",
+  "baseTag": "v1.0.123",
   "tasks": [
-    973
+    60
   ],
+  "taskRepository": "ControleOnline/ui-login",
+  "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "7cd6af6966f02c7334c49dc2d967f694ef622cb3"
-  },
-  "frozen": true
+    "ControleOnline/ui-login": "a00a2776dfce1d6531d8431f7cb05316b85cd733"
+  }
 }
