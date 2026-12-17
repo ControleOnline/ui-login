@@ -19,6 +19,7 @@ const createStorage = initialEntries => {
     getItem: jest.fn(key => (store.has(key) ? store.get(key) : null)),
     removeItem: jest.fn(key => store.delete(key)),
     setItem: jest.fn((key, value) => store.set(key, String(value))),
+    clear: jest.fn(() => store.clear()),
   }
 }
 
@@ -40,7 +41,7 @@ describe('auth restoreSession', () => {
       session: JSON.stringify(session),
     })
 
-    api.fetch.mockRejectedValueOnce(new Error('Access denied'))
+    api.fetch.mockRejectedValueOnce({message: 'Access denied', status: 401, code: 401})
 
     const commit = jest.fn()
 
@@ -57,6 +58,49 @@ describe('auth restoreSession', () => {
       types.LOGIN_SET_SESSION_CHECKED,
       true,
     )
+  })
+
+  it.each([
+    ['network failure', new TypeError('Failed to fetch')],
+    ['deploy in progress', {message: 'Service Unavailable', status: 503, code: 503}],
+  ])('keeps the stored session on a %s', async (_name, error) => {
+    const session = {id: 9, people: 15, api_key: 'valid-token', active: 1}
+    global.localStorage = createStorage({session: JSON.stringify(session)})
+    api.fetch.mockRejectedValueOnce(error)
+    const commit = jest.fn()
+
+    expect(await actions.restoreSession({commit})).toEqual(session)
+    expect(global.localStorage.removeItem).not.toHaveBeenCalled()
+    expect(commit).toHaveBeenCalledWith(types.LOGIN_SET_IS_LOGGED, true)
+    expect(commit).toHaveBeenLastCalledWith(types.LOGIN_SET_SESSION_CHECKED, true)
+  })
+
+  it('keeps the interface choices and drops the account data on logout', () => {
+    global.localStorage = createStorage({
+      session: '{"id":9}', config: '{}', device: '{}', 'admin-app-type': 'MANAGER', 'app-type': 'MANAGER',
+    })
+
+    actions.logOut({commit: jest.fn()})
+
+    expect(global.localStorage.getItem('admin-app-type')).toBe('MANAGER')
+    expect(global.localStorage.getItem('app-type')).toBe('MANAGER')
+    for (const key of ['session', 'config', 'device']) expect(global.localStorage.getItem(key)).toBeNull()
+  })
+
+  it('never wipes a session started while the push token was being removed', async () => {
+    let release
+    const pending = new Promise(resolve => {release = resolve})
+    global.clearManagerPushTokenOnLogout = () => pending
+    global.localStorage = createStorage({session: '{"id":9}'})
+
+    actions.logOut({commit: jest.fn()})
+    actions.logIn({commit: jest.fn()}, {id: 10, active: 1})
+    release()
+    await pending
+    await Promise.resolve()
+    delete global.clearManagerPushTokenOnLogout
+
+    expect(JSON.parse(global.localStorage.getItem('session')).id).toBe(10)
   })
 
   it('restores the session only after validation succeeds', async () => {
