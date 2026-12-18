@@ -71,6 +71,8 @@ export const buildMcpOauthConsentUrl = (params, managerApp) => {
   let managerUrl
   try {
     managerUrl = new URL(String(managerApp || ''))
+    const tenant = new URL(normalizeMcpOauthParams(params).resource || '').pathname.match(/^\/mcp\/([a-z0-9.-]+)$/i)?.[1]
+    if (tenant) managerUrl.host = tenant
   } catch {
     return null
   }
