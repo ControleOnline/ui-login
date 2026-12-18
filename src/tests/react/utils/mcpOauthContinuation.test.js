@@ -33,6 +33,11 @@ describe('MCP OAuth browser continuation', () => {
     expect(url.searchParams.has('api_key')).toBe(false)
   })
 
+  it('uses tenant domain from resource instead of MANAGER_APP', () => {
+    const url = new URL(buildMcpOauthConsentUrl({...oauthParams, resource: 'https://api.example.test/mcp/erp.jaguncos.com.br'}, 'https://app.controleonline.com'))
+    expect(url.origin).toBe('https://erp.jaguncos.com.br')
+  })
+
   it('does not allow OAuth parameters to choose the consent origin', () => {
     const url = new URL(
       buildMcpOauthConsentUrl(
