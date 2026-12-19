@@ -14,6 +14,7 @@ import {api} from '@controleonline/ui-common/src/api'
 import {env as APP_ENV} from '@env'
 import {
   buildMcpOauthConsentUrl,
+  mcpOauthRequestsWrite,
   resolveMcpOauthParams,
 } from '../../utils/mcpOauthContinuation'
 
@@ -105,13 +106,16 @@ export default function McpOAuthConsentPage({navigation, route}) {
   )
 
   const callbackHost = getCallbackHost(oauthParams.redirect_uri)
+  const requestsWrite = mcpOauthRequestsWrite(oauthParams)
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.card}>
           <Text style={styles.eyebrow}>ControleOnline · Conexão MCP</Text>
-          <Text style={styles.title}>Autorizar consultas?</Text>
+          <Text style={styles.title}>
+            {requestsWrite ? 'Autorizar consultas e alterações?' : 'Autorizar consultas?'}
+          </Text>
           {!consentUrl ? (
             <Text style={styles.body}>
               A solicitação de autorização está incompleta ou é inválida. Feche
@@ -134,12 +138,23 @@ export default function McpOAuthConsentPage({navigation, route}) {
             </>
           ) : (
             <>
-              <Text style={styles.body}>
-                {oauthParams.client_name || 'Um aplicativo MCP'} solicita
-                acesso de consulta à sua conta. As consultas continuarão
-                limitadas às empresas que seu usuário pode acessar. Esta
-                autorização não permite criar, alterar ou excluir dados.
-              </Text>
+              {requestsWrite ? (
+                <Text style={styles.body}>
+                  {oauthParams.client_name || 'Um aplicativo MCP'} solicita
+                  acesso de consulta e de escrita à sua conta. Com esta
+                  autorização ele poderá criar e alterar dados (por exemplo
+                  anúncios do Mercado Livre, pedidos e produtos) nas empresas
+                  que seu usuário pode acessar, em seu nome. Autorize somente
+                  se confiar neste aplicativo.
+                </Text>
+              ) : (
+                <Text style={styles.body}>
+                  {oauthParams.client_name || 'Um aplicativo MCP'} solicita
+                  acesso de consulta à sua conta. As consultas continuarão
+                  limitadas às empresas que seu usuário pode acessar. Esta
+                  autorização não permite criar, alterar ou excluir dados.
+                </Text>
+              )}
               <View style={styles.detail}>
                 <Text style={styles.detailLabel}>Aplicativo</Text>
                 <Text style={styles.detailText}>
@@ -149,8 +164,10 @@ export default function McpOAuthConsentPage({navigation, route}) {
                 <Text style={styles.detailText}>{callbackHost}</Text>
                 <Text style={styles.detailLabel}>Permissão solicitada</Text>
                 <Text style={styles.detailText}>
-                  Consulta de vendas, faturas e produtos nas empresas que seu
-                  usuário pode acessar ({oauthParams.scope}).
+                  {requestsWrite
+                    ? 'Consulta e alteração (criar/editar) de dados'
+                    : 'Consulta de vendas, faturas e produtos'}{' '}
+                  nas empresas que seu usuário pode acessar ({oauthParams.scope}).
                 </Text>
               </View>
               <View style={styles.actions}>
@@ -169,7 +186,9 @@ export default function McpOAuthConsentPage({navigation, route}) {
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.approveText}>Autorizar consulta</Text>
+                    <Text style={styles.approveText}>
+                      {requestsWrite ? 'Autorizar consulta e escrita' : 'Autorizar consulta'}
+                    </Text>
                   )}
                 </Pressable>
               </View>
