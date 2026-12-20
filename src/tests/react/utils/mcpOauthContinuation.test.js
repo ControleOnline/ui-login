@@ -4,6 +4,7 @@ import {
   resolveMcpOauthParams,
   resolveMcpOauthSignInReturnUrl,
   isCompleteMcpOauthParams,
+  mcpOauthRequestsWrite,
 } from '../../../react/utils/mcpOauthContinuation'
 
 const oauthParams = {
@@ -86,5 +87,15 @@ describe('MCP OAuth browser continuation', () => {
         'https://manager.example',
       ),
     ).toBeNull()
+  })
+})
+
+describe('MCP OAuth write scope consent', () => {
+  it('detects mcp:write only when it is requested', () => {
+    expect(mcpOauthRequestsWrite(oauthParams)).toBe(false)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:read mcp:write'})).toBe(true)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:write'})).toBe(true)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:writer'})).toBe(false)
+    expect(mcpOauthRequestsWrite({})).toBe(false)
   })
 })

@@ -112,3 +112,13 @@ export const resolveMcpOauthSignInReturnUrl = (route, managerApp) => {
 
   return buildMcpOauthConsentUrl(params, managerApp)
 }
+
+/**
+ * True when the MCP client asks for write access (mcp:write). The consent
+ * screen must then say clearly that data can be created/changed
+ * (api-platform-mcp#230).
+ */
+export const mcpOauthRequestsWrite = params =>
+  normalizeMcpOauthParams(params)
+    .scope?.split(/\s+/)
+    .includes('mcp:write') === true
