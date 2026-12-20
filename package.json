@@ -6,6 +6,7 @@
   "license": "MIT",
   "main": "src/react/index.js",
   "scripts": {
+    "test": "jest",
     "test:create-account": "node src/tests/react/pages/createAccount.utils.test.mjs"
   },
   "repository": {

@@ -1,18 +1,24 @@
 {
   "version": "1.0.127",
-  "rc": 1,
-  "branch": "rc/1.0.127-rc.1",
+  "rc": 2,
+  "branch": "rc/1.0.127-rc.2",
   "baseMaster": "2fccb9d8d36816ba0fb95c44e9b04cbfd7afeebc",
   "baseTag": "v1.0.126",
   "tasks": [
-    64
+    64,
+    66
   ],
   "taskRepository": "ControleOnline/ui-login",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "8c5e09c582ae722c8e01d657f80ebfbf342f2ae0"
+    "ControleOnline/ui-login": "c3174c6aa8f19f01eca9abb3f6e64779b0dcda44"
   },
+  "integration": [
+    { "task": 64, "source": "8c5e09c582ae722c8e01d657f80ebfbf342f2ae0", "sha": "4bc305fa509d0f4d2b356c785c41bf36678e658e" },
+    { "task": 66, "source": "e6bc1e6f (dev merge of PR #76)", "sha": "c3174c6aa8f19f01eca9abb3f6e64779b0dcda44" }
+  ],
+  "supersedes": "rc/1.0.127-rc.1",
   "validation": {
-    "rc1": "ui-login#64: referências agents-mcp → agents-brain-community (só texto em AGENTS.md e workers). Delta 3a1aa0a cherry-picked sobre master + versão 1.0.127."
+    "rc2": "Supersedes rc/1.0.127-rc.1 (never published to npm). #64: cherry-pick of 8c5e09c (docs only). #66: delta of PR #76 (dev e6bc1e6) applied on master; src/jest/tests.yml byte-identical to dev e6bc1e6. jest --ci 24/24 and test:create-account pass locally."
   }
 }
