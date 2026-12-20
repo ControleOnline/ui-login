@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: ['task-*', dev, staging, master]
+  pull_request:
+    branches: [dev, staging, master]
+
+permissions:
+  contents: read
+
+jobs:
+  jest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The package has no lockfile (consumers resolve it); install only the
+      # test toolchain. Babel 7 is pinned because jest 29 does not support Babel 8.
+      - name: Install test toolchain
+        run: npm install --no-save --no-package-lock --legacy-peer-deps --ignore-scripts jest@29 babel-jest@29 @babel/core@7 @babel/preset-env@7
+      - name: Run jest
+        run: npx jest --ci
+      - name: Run create-account node tests
+        run: npm run test:create-account
