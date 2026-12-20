@@ -1,18 +1,18 @@
 {
-  "version": "1.0.126",
+  "version": "1.0.127",
   "rc": 1,
-  "branch": "rc/1.0.126-rc.1",
-  "baseMaster": "1c6f5f774766b6bc8e7b84c26a9fc6bbc0ce9ab6",
-  "baseTag": "v1.0.125",
+  "branch": "rc/1.0.127-rc.1",
+  "baseMaster": "2fccb9d8d36816ba0fb95c44e9b04cbfd7afeebc",
+  "baseTag": "v1.0.126",
   "tasks": [
-    230
+    64
   ],
-  "taskRepository": "ControleOnline/api-platform-mcp",
+  "taskRepository": "ControleOnline/ui-login",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "97b859b2ef7bacfa7d57a86108500fdd603998ba"
+    "ControleOnline/ui-login": "8c5e09c582ae722c8e01d657f80ebfbf342f2ae0"
   },
   "validation": {
-    "rc1": "api-platform-mcp#230: consentimento MCP informa consulta+escrita quando mcp:write é pedido. Delta 4ba4113 cherry-picked sobre master + versão 1.0.126."
+    "rc1": "ui-login#64: referências agents-mcp → agents-brain-community (só texto em AGENTS.md e workers). Delta 3a1aa0a cherry-picked sobre master + versão 1.0.127."
   }
 }
