@@ -5,6 +5,7 @@ import {
   resolveMcpOauthSignInReturnUrl,
   isCompleteMcpOauthParams,
   mcpOauthRequestsWrite,
+  resolveTrustedMcpTenantHost,
 } from '../../../react/utils/mcpOauthContinuation'
 
 const oauthParams = {
@@ -34,9 +35,78 @@ describe('MCP OAuth browser continuation', () => {
     expect(url.searchParams.has('api_key')).toBe(false)
   })
 
-  it('uses tenant domain from resource instead of MANAGER_APP', () => {
-    const url = new URL(buildMcpOauthConsentUrl({...oauthParams, resource: 'https://api.example.test/mcp/erp.jaguncos.com.br'}, 'https://app.controleonline.com'))
-    expect(url.origin).toBe('https://erp.jaguncos.com.br')
+  describe('tenant consent host from resource (ui-login#66)', () => {
+    const managerApp = 'https://app.controleonline.com'
+    const trust = {
+      apiEntrypoint: 'https://api.controleonline.com',
+      currentHost: 'erp.jaguncos.com.br',
+    }
+    const tenantResource = 'https://api.controleonline.com/mcp/erp.jaguncos.com.br'
+    const consentOrigin = (resource, options = trust) =>
+      new URL(buildMcpOauthConsentUrl({...oauthParams, resource}, managerApp, options)).origin
+
+    it('uses the tenant domain when it is the host serving the app', () => {
+      expect(consentOrigin(tenantResource)).toBe('https://erp.jaguncos.com.br')
+      expect(
+        resolveTrustedMcpTenantHost(tenantResource, 'app.controleonline.com', trust),
+      ).toBe('erp.jaguncos.com.br')
+    })
+
+    it('keeps MANAGER_APP for an unknown tenant host (open redirect)', () => {
+      expect(
+        consentOrigin('https://api.controleonline.com/mcp/attacker.example'),
+      ).toBe(managerApp)
+    })
+
+    it('keeps MANAGER_APP when resource is not on the configured API origin', () => {
+      expect(consentOrigin('https://x.example/mcp/erp.jaguncos.com.br')).toBe(managerApp)
+      expect(consentOrigin('http://api.controleonline.com/mcp/erp.jaguncos.com.br')).toBe(
+        managerApp,
+      )
+    })
+
+    it('keeps MANAGER_APP when API_ENTRYPOINT is not configured', () => {
+      expect(consentOrigin(tenantResource, {currentHost: 'erp.jaguncos.com.br'})).toBe(
+        managerApp,
+      )
+    })
+
+    it('keeps MANAGER_APP when the app is served on another host', () => {
+      expect(
+        consentOrigin(tenantResource, {...trust, currentHost: 'app.controleonline.com'}),
+      ).toBe(managerApp)
+    })
+
+    it('rejects resource paths that smuggle extra segments', () => {
+      expect(
+        consentOrigin('https://api.controleonline.com/mcp/erp.jaguncos.com.br/x'),
+      ).toBe(managerApp)
+      expect(
+        consentOrigin('https://api.controleonline.com/mcp/erp.jaguncos.com.br@attacker.example'),
+      ).toBe(managerApp)
+    })
+
+    it('applies the same allowlist after login (resolveMcpOauthSignInReturnUrl)', () => {
+      const signInReturn = resource =>
+        new URL(
+          resolveMcpOauthSignInReturnUrl(
+            {
+              params: {
+                redirectRoute: 'McpOAuthConsentPage',
+                redirectParams: JSON.stringify({...oauthParams, resource}),
+              },
+            },
+            managerApp,
+            trust,
+          ),
+        ).origin
+
+      expect(signInReturn(tenantResource)).toBe('https://erp.jaguncos.com.br')
+      expect(signInReturn('https://api.controleonline.com/mcp/attacker.example')).toBe(
+        managerApp,
+      )
+      expect(signInReturn('https://attacker.example/mcp/attacker.example')).toBe(managerApp)
+    })
   })
 
   it('does not allow OAuth parameters to choose the consent origin', () => {

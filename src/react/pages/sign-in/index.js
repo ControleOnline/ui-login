@@ -127,7 +127,9 @@ export default function SignIn({navigation, identifierLabel, identifierRequiredM
   const handleSignIn = async () => {
     if (!validateForm()) return;
     // Capture before signIn() updates auth state and CheckLogin changes routes.
-    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP);
+    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP, {
+      apiEntrypoint: APP_ENV?.API_ENTRYPOINT,
+    });
     setIsLoading(true);
     setErrors({});
     try {
@@ -167,7 +169,9 @@ export default function SignIn({navigation, identifierLabel, identifierRequiredM
     setIsGoogleLoading(true);
     setErrors({});
     // Capture before gSignIn() updates auth state and CheckLogin changes routes.
-    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP);
+    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP, {
+      apiEntrypoint: APP_ENV?.API_ENTRYPOINT,
+    });
 
     try {
       const accessToken = await requestGoogleAccessToken(googleClientId);
@@ -192,7 +196,9 @@ export default function SignIn({navigation, identifierLabel, identifierRequiredM
     setIsDiscordLoading(true);
     setErrors({});
     // Capture before dSignIn() updates auth state and CheckLogin changes routes.
-    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP);
+    const oauthReturnUrl = resolveMcpOauthSignInReturnUrl(route, APP_ENV?.MANAGER_APP, {
+      apiEntrypoint: APP_ENV?.API_ENTRYPOINT,
+    });
 
     try {
       const accessToken = await requestDiscordAccessToken(discordClientId);

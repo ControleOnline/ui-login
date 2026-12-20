@@ -67,15 +67,70 @@ export const isCompleteMcpOauthParams = params => {
   )
 }
 
-export const buildMcpOauthConsentUrl = (params, managerApp) => {
+const currentWebHost = () =>
+  typeof window !== 'undefined' && typeof window.location?.host === 'string'
+    ? window.location.host.toLowerCase()
+    : ''
+
+const originOf = value => {
+  try {
+    return new URL(String(value || '')).origin
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Tenant host requested by the MCP resource (`<API_ENTRYPOINT>/mcp/<domain>`).
+ *
+ * `resource` is controlled by the OAuth client, so it must never choose an
+ * arbitrary consent origin (open redirect / fake consent screen, ui-login#66).
+ * The tenant is only trusted when:
+ *  - the resource origin is the configured API origin (API_ENTRYPOINT); and
+ *  - the tenant is the host currently serving this app (a domain the platform
+ *    already resolved for this tenant) or the MANAGER_APP host itself.
+ * Anything else returns '' and the caller keeps MANAGER_APP.
+ */
+export const resolveTrustedMcpTenantHost = (
+  resource,
+  managerHost,
+  {apiEntrypoint, currentHost = currentWebHost()} = {},
+) => {
+  let resourceUrl
+  try {
+    resourceUrl = new URL(String(resource || ''))
+  } catch {
+    return ''
+  }
+
+  const apiOrigin = originOf(apiEntrypoint)
+  if (!apiOrigin || resourceUrl.origin !== apiOrigin) return ''
+
+  const tenant = resourceUrl.pathname
+    .match(/^\/mcp\/([a-z0-9.-]+)$/i)?.[1]
+    ?.toLowerCase()
+  if (!tenant) return ''
+
+  const allowed = [currentHost, managerHost]
+    .map(host => String(host || '').toLowerCase())
+    .filter(Boolean)
+  return allowed.includes(tenant) ? tenant : ''
+}
+
+export const buildMcpOauthConsentUrl = (params, managerApp, trust = {}) => {
   let managerUrl
   try {
     managerUrl = new URL(String(managerApp || ''))
-    const tenant = new URL(normalizeMcpOauthParams(params).resource || '').pathname.match(/^\/mcp\/([a-z0-9.-]+)$/i)?.[1]
-    if (tenant) managerUrl.host = tenant
   } catch {
     return null
   }
+
+  const tenant = resolveTrustedMcpTenantHost(
+    normalizeMcpOauthParams(params).resource,
+    managerUrl.host,
+    trust,
+  )
+  if (tenant) managerUrl.host = tenant
 
   if (!['https:', 'http:'].includes(managerUrl.protocol) || !managerUrl.host) {
     return null
@@ -97,7 +152,7 @@ export const buildMcpOauthConsentUrl = (params, managerApp) => {
   return managerUrl.toString()
 }
 
-export const resolveMcpOauthSignInReturnUrl = (route, managerApp) => {
+export const resolveMcpOauthSignInReturnUrl = (route, managerApp, trust = {}) => {
   const routeParams = route?.params || route
   if (routeParams?.redirectRoute !== 'McpOAuthConsentPage') return null
 
@@ -110,7 +165,7 @@ export const resolveMcpOauthSignInReturnUrl = (route, managerApp) => {
     }
   }
 
-  return buildMcpOauthConsentUrl(params, managerApp)
+  return buildMcpOauthConsentUrl(params, managerApp, trust)
 }
 
 /**
