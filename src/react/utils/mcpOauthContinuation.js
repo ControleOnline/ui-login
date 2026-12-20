@@ -71,6 +71,8 @@ export const buildMcpOauthConsentUrl = (params, managerApp) => {
   let managerUrl
   try {
     managerUrl = new URL(String(managerApp || ''))
+    const tenant = new URL(normalizeMcpOauthParams(params).resource || '').pathname.match(/^\/mcp\/([a-z0-9.-]+)$/i)?.[1]
+    if (tenant) managerUrl.host = tenant
   } catch {
     return null
   }
@@ -110,3 +112,13 @@ export const resolveMcpOauthSignInReturnUrl = (route, managerApp) => {
 
   return buildMcpOauthConsentUrl(params, managerApp)
 }
+
+/**
+ * True when the MCP client asks for write access (mcp:write). The consent
+ * screen must then say clearly that data can be created/changed
+ * (api-platform-mcp#230).
+ */
+export const mcpOauthRequestsWrite = params =>
+  normalizeMcpOauthParams(params)
+    .scope?.split(/\s+/)
+    .includes('mcp:write') === true

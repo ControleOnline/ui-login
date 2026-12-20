@@ -4,6 +4,7 @@ import {
   resolveMcpOauthParams,
   resolveMcpOauthSignInReturnUrl,
   isCompleteMcpOauthParams,
+  mcpOauthRequestsWrite,
 } from '../../../react/utils/mcpOauthContinuation'
 
 const oauthParams = {
@@ -31,6 +32,11 @@ describe('MCP OAuth browser continuation', () => {
     expect(url.searchParams.get('redirect_uri')).toBe(oauthParams.redirect_uri)
     expect(url.searchParams.get('resource')).toBe(oauthParams.resource)
     expect(url.searchParams.has('api_key')).toBe(false)
+  })
+
+  it('uses tenant domain from resource instead of MANAGER_APP', () => {
+    const url = new URL(buildMcpOauthConsentUrl({...oauthParams, resource: 'https://api.example.test/mcp/erp.jaguncos.com.br'}, 'https://app.controleonline.com'))
+    expect(url.origin).toBe('https://erp.jaguncos.com.br')
   })
 
   it('does not allow OAuth parameters to choose the consent origin', () => {
@@ -81,5 +87,15 @@ describe('MCP OAuth browser continuation', () => {
         'https://manager.example',
       ),
     ).toBeNull()
+  })
+})
+
+describe('MCP OAuth write scope consent', () => {
+  it('detects mcp:write only when it is requested', () => {
+    expect(mcpOauthRequestsWrite(oauthParams)).toBe(false)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:read mcp:write'})).toBe(true)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:write'})).toBe(true)
+    expect(mcpOauthRequestsWrite({...oauthParams, scope: 'mcp:writer'})).toBe(false)
+    expect(mcpOauthRequestsWrite({})).toBe(false)
   })
 })

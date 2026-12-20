@@ -1,15 +1,18 @@
 {
-  "version": "1.0.124",
+  "version": "1.0.126",
   "rc": 1,
-  "branch": "rc/1.0.124-rc.1",
-  "baseMaster": "9bfe06ae95d5be957dfdde4626768c9f96868546",
-  "baseTag": "v1.0.123",
+  "branch": "rc/1.0.126-rc.1",
+  "baseMaster": "1c6f5f774766b6bc8e7b84c26a9fc6bbc0ce9ab6",
+  "baseTag": "v1.0.125",
   "tasks": [
-    60
+    230
   ],
-  "taskRepository": "ControleOnline/ui-login",
+  "taskRepository": "ControleOnline/api-platform-mcp",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "a00a2776dfce1d6531d8431f7cb05316b85cd733"
+    "ControleOnline/ui-login": "97b859b2ef7bacfa7d57a86108500fdd603998ba"
+  },
+  "validation": {
+    "rc1": "api-platform-mcp#230: consentimento MCP informa consulta+escrita quando mcp:write é pedido. Delta 4ba4113 cherry-picked sobre master + versão 1.0.126."
   }
 }
