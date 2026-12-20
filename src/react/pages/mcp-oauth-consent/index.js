@@ -40,7 +40,9 @@ export default function McpOAuthConsentPage({navigation, route}) {
     return resolveMcpOauthParams(route?.params, search)
   }, [route?.params])
   const consentUrl = useMemo(
-    () => buildMcpOauthConsentUrl(oauthParams, APP_ENV?.MANAGER_APP),
+    () => buildMcpOauthConsentUrl(oauthParams, APP_ENV?.MANAGER_APP, {
+        apiEntrypoint: APP_ENV?.API_ENTRYPOINT,
+      }),
     [oauthParams],
   )
 
