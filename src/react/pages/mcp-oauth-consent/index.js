@@ -17,6 +17,7 @@ import {
   mcpOauthRequestsWrite,
   resolveMcpOauthParams,
 } from '../../utils/mcpOauthContinuation'
+import {resolveMcpOauthConsentCopy} from '../../utils/mcpOauthConsentCopy'
 
 const getCallbackHost = value => {
   try {
@@ -39,6 +40,12 @@ export default function McpOAuthConsentPage({navigation, route}) {
         : ''
     return resolveMcpOauthParams(route?.params, search)
   }, [route?.params])
+  const requestsWrite = mcpOauthRequestsWrite(oauthParams)
+  const copy = resolveMcpOauthConsentCopy({
+    requestsWrite,
+    clientName: oauthParams.client_name,
+    scope: oauthParams.scope,
+  })
   const consentUrl = useMemo(
     () => buildMcpOauthConsentUrl(oauthParams, APP_ENV?.MANAGER_APP, {
         apiEntrypoint: APP_ENV?.API_ENTRYPOINT,
@@ -89,7 +96,7 @@ export default function McpOAuthConsentPage({navigation, route}) {
         const redirectTo = response?.redirect_to
 
         if (typeof redirectTo !== 'string') {
-          throw new Error('A API não retornou o endereço seguro de retorno.')
+          throw new Error(copy.missingRedirect)
         }
 
         if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -97,80 +104,48 @@ export default function McpOAuthConsentPage({navigation, route}) {
           return
         }
 
-        setStatus('Abra esta tela em um navegador para concluir a conexão.')
+        setStatus(copy.openInBrowser)
       } catch (error) {
-        setStatus(error?.message || 'Não foi possível concluir a autorização.')
+        setStatus(error?.message || copy.failed)
       } finally {
         setBusy(false)
       }
     },
-    [busy, consentUrl, oauthParams],
+    [busy, consentUrl, copy, oauthParams],
   )
 
   const callbackHost = getCallbackHost(oauthParams.redirect_uri)
-  const requestsWrite = mcpOauthRequestsWrite(oauthParams)
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.card}>
-          <Text style={styles.eyebrow}>ControleOnline · Conexão MCP</Text>
-          <Text style={styles.title}>
-            {requestsWrite ? 'Autorizar consultas e alterações?' : 'Autorizar consultas?'}
-          </Text>
+          <Text style={styles.eyebrow}>{copy.eyebrow}</Text>
+          <Text style={styles.title}>{copy.title}</Text>
           {!consentUrl ? (
-            <Text style={styles.body}>
-              A solicitação de autorização está incompleta ou é inválida. Feche
-              esta tela e inicie a conexão novamente no aplicativo MCP.
-            </Text>
+            <Text style={styles.body}>{copy.invalidRequest}</Text>
           ) : !sessionChecked ? (
             <ActivityIndicator />
           ) : !isLogged ? (
             <>
-              <Text style={styles.body}>
-                Entre na sua conta ControleOnline para revisar esta solicitação.
-                Sua senha e a chave de API nunca são enviadas ao aplicativo MCP.
-              </Text>
+              <Text style={styles.body}>{copy.signInPrompt}</Text>
               <Pressable
                 accessibilityRole="button"
                 onPress={signIn}
                 style={[styles.button, styles.approve]}>
-                <Text style={styles.approveText}>Entrar na conta</Text>
+                <Text style={styles.approveText}>{copy.signIn}</Text>
               </Pressable>
             </>
           ) : (
             <>
-              {requestsWrite ? (
-                <Text style={styles.body}>
-                  {oauthParams.client_name || 'Um aplicativo MCP'} solicita
-                  acesso de consulta e de escrita à sua conta. Com esta
-                  autorização ele poderá criar e alterar dados (por exemplo
-                  anúncios do Mercado Livre, pedidos e produtos) nas empresas
-                  que seu usuário pode acessar, em seu nome. Autorize somente
-                  se confiar neste aplicativo.
-                </Text>
-              ) : (
-                <Text style={styles.body}>
-                  {oauthParams.client_name || 'Um aplicativo MCP'} solicita
-                  acesso de consulta à sua conta. As consultas continuarão
-                  limitadas às empresas que seu usuário pode acessar. Esta
-                  autorização não permite criar, alterar ou excluir dados.
-                </Text>
-              )}
+              <Text style={styles.body}>{copy.body}</Text>
               <View style={styles.detail}>
-                <Text style={styles.detailLabel}>Aplicativo</Text>
-                <Text style={styles.detailText}>
-                  {oauthParams.client_name || 'Aplicativo MCP'}
-                </Text>
-                <Text style={styles.detailLabel}>Retorno registrado</Text>
+                <Text style={styles.detailLabel}>{copy.appLabel}</Text>
+                <Text style={styles.detailText}>{copy.appName}</Text>
+                <Text style={styles.detailLabel}>{copy.callbackLabel}</Text>
                 <Text style={styles.detailText}>{callbackHost}</Text>
-                <Text style={styles.detailLabel}>Permissão solicitada</Text>
-                <Text style={styles.detailText}>
-                  {requestsWrite
-                    ? 'Consulta e alteração (criar/editar) de dados'
-                    : 'Consulta de vendas, faturas e produtos'}{' '}
-                  nas empresas que seu usuário pode acessar ({oauthParams.scope}).
-                </Text>
+                <Text style={styles.detailLabel}>{copy.permissionLabel}</Text>
+                <Text style={styles.detailText}>{copy.permission}</Text>
               </View>
               <View style={styles.actions}>
                 <Pressable
@@ -178,7 +153,7 @@ export default function McpOAuthConsentPage({navigation, route}) {
                   disabled={busy}
                   onPress={() => decide('deny')}
                   style={[styles.button, styles.deny]}>
-                  <Text style={styles.denyText}>Não autorizar</Text>
+                  <Text style={styles.denyText}>{copy.deny}</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -188,9 +163,7 @@ export default function McpOAuthConsentPage({navigation, route}) {
                   {busy ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.approveText}>
-                      {requestsWrite ? 'Autorizar consulta e escrita' : 'Autorizar consulta'}
-                    </Text>
+                    <Text style={styles.approveText}>{copy.approve}</Text>
                   )}
                 </Pressable>
               </View>
