@@ -1,24 +1,25 @@
 {
-  "version": "1.0.127",
-  "rc": 2,
-  "branch": "rc/1.0.127-rc.2",
-  "baseMaster": "2fccb9d8d36816ba0fb95c44e9b04cbfd7afeebc",
-  "baseTag": "v1.0.126",
+  "version": "1.0.129",
+  "rc": 1,
+  "branch": "rc/1.0.129-rc.1",
+  "baseMaster": "951f4e01660f0fb972d890b8e72ba184d7497f64",
+  "baseTag": "v1.0.127",
   "tasks": [
-    64,
-    66
+    230
   ],
-  "taskRepository": "ControleOnline/ui-login",
+  "taskRepository": "ControleOnline/api-platform-mcp",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "c3174c6aa8f19f01eca9abb3f6e64779b0dcda44"
+    "ControleOnline/ui-login": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
   },
   "integration": [
-    { "task": 64, "source": "8c5e09c582ae722c8e01d657f80ebfbf342f2ae0", "sha": "4bc305fa509d0f4d2b356c785c41bf36678e658e" },
-    { "task": 66, "source": "e6bc1e6f (dev merge of PR #76)", "sha": "c3174c6aa8f19f01eca9abb3f6e64779b0dcda44" }
+    {
+      "task": 230,
+      "source": "dev cherry-pick -x c85f6a1",
+      "result": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
+    }
   ],
-  "supersedes": "rc/1.0.127-rc.1",
   "validation": {
-    "rc2": "Supersedes rc/1.0.127-rc.1 (never published to npm). #64: cherry-pick of 8c5e09c (docs only). #66: delta of PR #76 (dev e6bc1e6) applied on master; src/jest/tests.yml byte-identical to dev e6bc1e6. jest --ci 24/24 and test:create-account pass locally."
+    "rc1": "QA-fix de api-platform-mcp#230: textos da tela de consentimento MCP OAuth por chave de tradução (c85f6a1, PR #81 em dev). Master + cherry-pick -x; versão 1.0.129 porque 1.0.128 já saiu de dev no npm."
   }
 }
