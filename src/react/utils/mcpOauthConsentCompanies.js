@@ -46,6 +46,17 @@ export const formatCompanyDocument = document => {
 }
 
 /**
+ * Matriz/Filial from the CNPJ itself: digits 9-12 are the establishment number
+ * and "0001" is the headquarters. The consent API (api-platform-users#108) only
+ * sends the document, so no extra field is needed. Non-CNPJ documents → null.
+ */
+export const companyBranchKind = document => {
+  const digits = onlyDigits(document)
+  if (digits.length !== 14) return null
+  return digits.slice(8, 12) === '0001' ? 'headquarters' : 'branch'
+}
+
+/**
  * With a single organization it is the fixed, already included item; with two
  * or more nothing comes ticked (the user must choose).
  */

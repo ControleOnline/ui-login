@@ -21,7 +21,9 @@ export const resolveConsentTheme = (colors = {}) => {
   return {
     pageBackground: pick(colors, 'pageBackground', 'background'),
     surface: pick(colors, 'surface', 'cardBg', 'modalBackground'),
-    surfaceSoft: pick(colors, 'cardBgSoft', 'containerTransparentBackground', 'inputBackground'),
+    // Never containerTransparentBackground: it is fully transparent on dev, which
+    // left the app avatar and the skeleton without a tile (QA, ui-login#85).
+    surfaceSoft: pick(colors, 'cardBgSoft', 'badgeBackground', 'menuActiveBackground', 'inputBackground'),
     border,
     textPrimary,
     textSecondary,
@@ -33,7 +35,10 @@ export const resolveConsentTheme = (colors = {}) => {
     buttonTextSecondary: pick(colors, 'buttonTextSecondary', 'textPrimary', 'text'),
     buttonDisabledOpacity: Number(pick(colors, 'buttonDisabledOpacity')) || 0.5,
     selectedRowBackground: pick(colors, 'menuActiveBackground', 'cardBgSoft', 'inputBackground'),
-    checkboxSelected: pick(colors, 'menuActiveText', 'buttonBackground', 'primary'),
+    // Checked box = primary button pair (buttonBackground + buttonText), which
+    // the theme keeps at AA contrast; the border uses the mark color so the box
+    // still stands out over the selected row background.
+    checkboxSelected: buttonBackground,
     checkboxMark: buttonText,
     checkboxBorder: pick(colors, 'inputBorder', 'cardBorder'),
     badgeBackground: pick(colors, 'menuActiveBackground', 'cardBgSoft', 'inputBackground'),
@@ -79,13 +84,13 @@ export const createConsentStyles = (theme = resolveConsentTheme(), {compact = fa
     appHeader: {alignItems: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap: 8},
     appAvatar: {
       alignItems: 'center',
-      backgroundColor: theme.surfaceSoft,
+      backgroundColor: theme.badgeBackground,
       borderRadius: 8,
       height: 36,
       justifyContent: 'center',
       width: 36,
     },
-    appAvatarText: {color: theme.textPrimary, fontWeight: '700'},
+    appAvatarText: {color: theme.badgeText, fontWeight: '700'},
     appInfo: {flex: 1, minWidth: 120},
     appName: {color: theme.textPrimary, fontSize: 17, fontWeight: '700'},
     appHost: {color: theme.textSecondary, fontSize: 14, marginTop: 4},
@@ -129,8 +134,15 @@ export const createConsentStyles = (theme = resolveConsentTheme(), {compact = fa
       justifyContent: 'center',
       width: 20,
     },
-    checkboxChecked: {backgroundColor: theme.checkboxSelected, borderColor: theme.checkboxSelected},
+    checkboxChecked: {backgroundColor: theme.checkboxSelected, borderColor: theme.checkboxMark},
     companyText: {flex: 1},
+    branchTag: {
+      backgroundColor: theme.badgeBackground,
+      borderRadius: 999,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+    branchTagText: {color: theme.badgeText, fontSize: 12, fontWeight: '700'},
     companyName: {color: theme.textPrimary, fontSize: 15, fontWeight: '700'},
     companyDetail: {color: theme.textSecondary, fontSize: 13, marginTop: 2},
     emptySearch: {color: theme.textSecondary, fontSize: 14, padding: 16},
