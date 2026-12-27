@@ -3,6 +3,7 @@ import {
   allVisibleSelected,
   buildConsentDecisionBody,
   canApproveSelection,
+  companyBranchKind,
   filterCompanies,
   formatCompanyDocument,
   initialCompanySelection,
@@ -103,5 +104,17 @@ describe('mcp consent organizations (ui-login#85)', () => {
     expect(copy.callbackFooter).toBe('Retorno registrado: claude.ai')
     expect(copy.badge).toBe('Consulta e alterações')
     expect(resolveMcpOauthConsentCopy({requestsWrite: false}, null).badge).toBe('Só consulta')
+    expect(copy.approveOne).toBe('Autorizar')
+    expect(copy.headquarters).toBe('Matriz')
+    expect(copy.branch).toBe('Filial')
+  })
+
+  it('derives Matriz/Filial from the CNPJ establishment number', () => {
+    expect(companyBranchKind('12345678000190')).toBe('headquarters')
+    expect(companyBranchKind('12.345.678/0002-71')).toBe('branch')
+    expect(companyBranchKind(companies[1].document)).toBe('branch')
+    expect(companyBranchKind('123.456.789-09')).toBeNull()
+    expect(companyBranchKind('')).toBeNull()
+    expect(companyBranchKind(null)).toBeNull()
   })
 })
