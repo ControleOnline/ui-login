@@ -1,25 +1,18 @@
 {
-  "version": "1.0.129",
+  "version": "1.0.126",
   "rc": 1,
-  "branch": "rc/1.0.129-rc.1",
-  "baseMaster": "951f4e01660f0fb972d890b8e72ba184d7497f64",
-  "baseTag": "v1.0.127",
+  "branch": "rc/1.0.126-rc.1",
+  "baseMaster": "1c6f5f774766b6bc8e7b84c26a9fc6bbc0ce9ab6",
+  "baseTag": "v1.0.125",
   "tasks": [
     230
   ],
   "taskRepository": "ControleOnline/api-platform-mcp",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
+    "ControleOnline/ui-login": "97b859b2ef7bacfa7d57a86108500fdd603998ba"
   },
-  "integration": [
-    {
-      "task": 230,
-      "source": "dev cherry-pick -x c85f6a1",
-      "result": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
-    }
-  ],
   "validation": {
-    "rc1": "QA-fix de api-platform-mcp#230: textos da tela de consentimento MCP OAuth por chave de tradução (c85f6a1, PR #81 em dev). Master + cherry-pick -x; versão 1.0.129 porque 1.0.128 já saiu de dev no npm."
+    "rc1": "api-platform-mcp#230: consentimento MCP informa consulta+escrita quando mcp:write é pedido. Delta 4ba4113 cherry-picked sobre master + versão 1.0.126."
   }
 }
