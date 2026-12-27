@@ -228,7 +228,12 @@ export default function McpOAuthConsentPage({navigation, route}) {
               {renderOrganizations()}
               <ConsentActions
                 approveDisabled={selectedCount === 0}
-                approveLabel={companies.length === 1 ? copy.approveOne : copy.approveCount(selectedCount)}
+                approveLabel={
+                  // Plain "Autorizar" with one organization or nothing ticked yet.
+                  companies.length === 1 || selectedCount === 0
+                    ? copy.approveOne
+                    : copy.approveCount(selectedCount)
+                }
                 busy={busy}
                 copy={copy}
                 onApprove={() => decide('approve')}

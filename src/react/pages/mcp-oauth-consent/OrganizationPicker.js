@@ -3,6 +3,7 @@ import {Pressable, ScrollView, Text, TextInput, View} from 'react-native'
 import Icon from 'react-native-vector-icons/Feather'
 import {
   allVisibleSelected,
+  companyBranchKind,
   filterCompanies,
   formatCompanyDocument,
   showsCompanySearch,
@@ -20,6 +21,17 @@ const CompanyText = ({company, copy, styles, suffix}) => {
     <View style={styles.companyText}>
       <Text style={styles.companyName}>{company.name}</Text>
       {detail ? <Text style={styles.companyDetail}>{detail}</Text> : null}
+    </View>
+  )
+}
+
+// "Matriz"/"Filial" tag on the right of each organization (prototype).
+const BranchTag = ({company, copy, styles}) => {
+  const kind = companyBranchKind(company.document)
+  if (!kind) return null
+  return (
+    <View style={styles.branchTag}>
+      <Text style={styles.branchTagText}>{copy[kind]}</Text>
     </View>
   )
 }
@@ -50,13 +62,14 @@ export default function OrganizationPicker({
       <View testID="mcp-consent-organizations">
         <Text style={styles.sectionTitle}>{copy.organizationTitle}</Text>
         <View style={[styles.companyRow, styles.companyRowSelected, styles.companySingle]}>
-          <Icon name="check-circle" size={20} color={theme.checkboxSelected} />
+          <Icon name="check-circle" size={20} color={theme.checkboxMark} />
           <CompanyText
             company={companies[0]}
             copy={copy}
             styles={styles}
             suffix={copy.onlyOrganization}
           />
+          <BranchTag company={companies[0]} copy={copy} styles={styles} />
         </View>
       </View>
     )
@@ -125,6 +138,7 @@ export default function OrganizationPicker({
                   {checked ? <Icon name="check" size={14} color={theme.checkboxMark} /> : null}
                 </View>
                 <CompanyText company={company} copy={copy} styles={styles} />
+                <BranchTag company={company} copy={copy} styles={styles} />
               </Pressable>
             )
           })
