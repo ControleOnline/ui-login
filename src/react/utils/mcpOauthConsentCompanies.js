@@ -26,10 +26,12 @@ export const normalizeConsentCompanies = payload => {
     seen.add(id)
     const name = String(row?.name || '').trim()
     const alias = String(row?.alias || '').trim()
+    // The alias stands in for an empty name; never repeat it as a subtitle.
+    const displayName = name || alias || `#${id}`
     companies.push({
       id,
-      name: name || alias || `#${id}`,
-      alias: alias && alias !== name ? alias : '',
+      name: displayName,
+      alias: alias && alias !== displayName ? alias : '',
       document: onlyDigits(row?.document),
     })
     return companies
