@@ -1,25 +1,25 @@
 {
-  "version": "1.0.129",
+  "version": "1.0.132",
   "rc": 1,
-  "branch": "rc/1.0.129-rc.1",
-  "baseMaster": "951f4e01660f0fb972d890b8e72ba184d7497f64",
-  "baseTag": "v1.0.127",
+  "branch": "rc/1.0.132-rc.1",
+  "baseMaster": "055fcc2f2a4fa6ca0d2770d66db10dd2f4797d0d",
+  "baseTag": "v1.0.129",
   "tasks": [
-    230
+    85
   ],
-  "taskRepository": "ControleOnline/api-platform-mcp",
+  "taskRepository": "ControleOnline/ui-login",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
+    "ControleOnline/ui-login": "4dba0358f2857b5b3e01d85fb8ab84176301b074"
   },
   "integration": [
     {
-      "task": 230,
-      "source": "dev cherry-pick -x c85f6a1",
-      "result": "44e087bb62bdb2f6620cd7b5e1e0f3aeaea7a7fd"
+      "task": 85,
+      "source": "dev cherry-pick -x a7ae8f5 8db5af5 f74fde8 (PR #86, #87)",
+      "result": "4dba0358f2857b5b3e01d85fb8ab84176301b074"
     }
   ],
   "validation": {
-    "rc1": "QA-fix de api-platform-mcp#230: textos da tela de consentimento MCP OAuth por chave de tradução (c85f6a1, PR #81 em dev). Master + cherry-pick -x; versão 1.0.129 porque 1.0.128 já saiu de dev no npm."
+    "rc1": "ui-login#85: seleção individual de organizações no consentimento OAuth MCP. Master + cherry-pick -x dos 3 commits #85; src idêntico ao tip aceito em dev (3ae925e). Versão 1.0.132 porque 1.0.130/1.0.131 já saíram de dev no npm. Gates: qa, security, design-ux accepted."
   }
 }
