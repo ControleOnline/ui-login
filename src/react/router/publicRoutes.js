@@ -7,6 +7,7 @@ export const PUBLIC_ROUTES = new Set([
   'ResetPasswordPage',
   'OauthDiscordCallbackPage',
   'McpOAuthConsentPage',
+  'SsoCallbackPage',
   'ShopIndex',
   'ShopFranchiseLocatorPage',
   'ShopSearchPage',

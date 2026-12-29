@@ -5,6 +5,7 @@ import ResetPasswordPage from "@controleonline/ui-login/src/react/pages/reset-pa
 import ForcedChangePasswordPage from "@controleonline/ui-login/src/react/pages/forced-change-password";
 import OauthDiscordCallback from "@controleonline/ui-login/src/react/pages/oauth-discord-callback";
 import McpOAuthConsentPage from "../pages/mcp-oauth-consent";
+import SsoCallbackPage from "../pages/sso-callback";
 const loginRoutes = [
   {
     name: "SignInPage",
@@ -45,6 +46,13 @@ const loginRoutes = [
     name: "McpOAuthConsentPage",
     path: "mcp/oauth/consent",
     component: McpOAuthConsentPage,
+    options: { headerShown: false, showBottomToolBar: false },
+  },
+  {
+    // Return of the single login (app-community#2331)
+    name: "SsoCallbackPage",
+    path: "sso/callback",
+    component: SsoCallbackPage,
     options: { headerShown: false, showBottomToolBar: false },
   },
 

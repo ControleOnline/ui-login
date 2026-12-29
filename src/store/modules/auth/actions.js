@@ -1,4 +1,5 @@
 import { api } from "@controleonline/ui-common/src/api";
+import { createSsoClient, isSsoSession, readSession } from "@controleonline/ui-common/src/utils/ssoSession";
 import * as types from "./mutation_types";
 
 // Intentional logout must land on a clean SignInPage (no redirectRoute).
@@ -130,10 +131,12 @@ export const restoreSession = async ({ commit }) => {
   commit(types.LOGIN_SET_SESSION_CHECKED, false);
 
   const session = parseStoredSession();
+  // A central login session (app-community#2331) carries the central token instead of an api_key.
   const hasValidShape =
     !!session?.id &&
     !!session?.people &&
-    !!session?.api_key &&
+    (!!session?.api_key || isSsoSession(session)) &&
+    !session?.sso?.expired &&
     (session.active === 1 || session.active === true);
 
   if (!hasValidShape) {
@@ -274,6 +277,55 @@ export const logIn = ({ commit }, user = null) => {
   commit(types.LOGIN_SET_USER, user);
   commit(types.LOGIN_SET_IS_LOGGED, user?.active ? true : false);
   commit(types.LOGIN_SET_SESSION_CHECKED, true);
+};
+
+// SSO callback (app-community#2331): one-time code -> central token -> tenant session (GET /sso/session).
+// The temporary session lets api.fetch send the new token as API-TOKEN; any failure leaves no session behind.
+export const ssoSignIn = async ({ commit }, { code, redirectUri, authUrl }) => {
+  commit(types.LOGIN_SET_ERROR, "");
+  commit(types.LOGIN_SET_ISLOADING, true);
+  try {
+    const answer = await createSsoClient({ authUrl }).exchange(code, redirectUri);
+    if (!answer.ok) throw new Error("sso_exchange_denied");
+    const sso = {
+      refresh_token: answer.data.refresh_token,
+      tenant: answer.data.tenant,
+      company: answer.data.company?.company_id ?? null,
+      auth_url: authUrl,
+      app_domain: null,
+      api_domain: null,
+      expired: false,
+    };
+    localStorage.setItem("session", JSON.stringify({ token: answer.data.token, sso }));
+    const session = normalizeStatusResponse(await api.fetch("sso/session", { method: "GET" }));
+    if (!session?.id || !session?.people || !(session.active === 1 || session.active === true)) {
+      throw new Error(session?.active === 0 ? "Usuário desativado" : "sso_session_denied");
+    }
+    const user = { ...session, token: answer.data.token, sso };
+    logIn({ commit }, user);
+    return user;
+  } catch (e) {
+    localStorage.removeItem("session");
+    const message = resolveAuthErrorMessage(e, "Não foi possível entrar pelo login único");
+    commit(types.LOGIN_SET_ERROR, message);
+    throw new Error(message);
+  } finally {
+    commit(types.LOGIN_SET_ISLOADING, false);
+  }
+};
+
+// "Sair" of the prototype: scope `local` = only this app (default), `all` = every app (central logout).
+// The central call is best effort: the local session is always cleared.
+export const ssoLogOut = async (context, { scope = "local" } = {}) => {
+  const session = readSession();
+  if (isSsoSession(session)) {
+    try {
+      await createSsoClient({ authUrl: session.sso.auth_url }).logout(session.sso.refresh_token, scope === "all" ? "all" : "local");
+    } catch {
+      // offline: the refresh token stays revocable by the central logout of another app
+    }
+  }
+  logOut(context);
 };
 
 export const isLogged = ({ state }) => {
