@@ -26,6 +26,7 @@ import {createStyles, resolveSignInTheme} from './index.styles';
 import SignInForgotPasswordModal from './SignInForgotPasswordModal';
 import {useRecoveryParams} from './useRecoveryParams';
 import {validateSignInForm} from './signInValidation';
+import {useSsoRedirect} from './useSsoRedirect';
 import {normalizeRedirectParams} from '../../utils/redirectParams';
 import {resolveMcpOauthSignInReturnUrl} from '../../utils/mcpOauthContinuation';
 import {
@@ -68,6 +69,7 @@ export default function SignIn({navigation, identifierLabel, identifierRequiredM
   const {mainCompany, currentCompany} = peopleGetters;
   const {colors: themeColors} = themeGetters;
   const theme = useMemo(() => resolveSignInTheme(themeColors), [themeColors]);
+  const redirectingToSso = useSsoRedirect();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   const brandCompany = useMemo(() => {
@@ -253,6 +255,14 @@ export default function SignIn({navigation, identifierLabel, identifierRequiredM
   const closeForgotPasswordModal = () => {
     setForgotPasswordVisible(false);
   };
+
+  if (redirectingToSso) {
+    return (
+      <SafeAreaView style={[styles.container, {alignItems: 'center', justifyContent: 'center'}]}>
+        <ActivityIndicator size="large" color={theme.buttonBackground} />
+      </SafeAreaView>
+    );
+  }
 
   const content = (
     <SafeAreaView style={styles.container}>
