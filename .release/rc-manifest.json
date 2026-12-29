@@ -1,25 +1,18 @@
 {
-  "version": "1.0.132",
+  "version": "1.0.126",
   "rc": 1,
-  "branch": "rc/1.0.132-rc.1",
-  "baseMaster": "055fcc2f2a4fa6ca0d2770d66db10dd2f4797d0d",
-  "baseTag": "v1.0.129",
+  "branch": "rc/1.0.126-rc.1",
+  "baseMaster": "1c6f5f774766b6bc8e7b84c26a9fc6bbc0ce9ab6",
+  "baseTag": "v1.0.125",
   "tasks": [
-    85
+    230
   ],
-  "taskRepository": "ControleOnline/ui-login",
+  "taskRepository": "ControleOnline/api-platform-mcp",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-login": "4dba0358f2857b5b3e01d85fb8ab84176301b074"
+    "ControleOnline/ui-login": "97b859b2ef7bacfa7d57a86108500fdd603998ba"
   },
-  "integration": [
-    {
-      "task": 85,
-      "source": "dev cherry-pick -x a7ae8f5 8db5af5 f74fde8 (PR #86, #87)",
-      "result": "4dba0358f2857b5b3e01d85fb8ab84176301b074"
-    }
-  ],
   "validation": {
-    "rc1": "ui-login#85: seleção individual de organizações no consentimento OAuth MCP. Master + cherry-pick -x dos 3 commits #85; src idêntico ao tip aceito em dev (3ae925e). Versão 1.0.132 porque 1.0.130/1.0.131 já saíram de dev no npm. Gates: qa, security, design-ux accepted."
+    "rc1": "api-platform-mcp#230: consentimento MCP informa consulta+escrita quando mcp:write é pedido. Delta 4ba4113 cherry-picked sobre master + versão 1.0.126."
   }
 }
