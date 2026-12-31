@@ -79,8 +79,11 @@ export default function McpOAuthConsentPage({navigation, route}) {
       }),
     [oauthParams],
   )
+  const sessionUser = authStore.getters.user
+  const sessionToken = sessionUser?.token || sessionUser?.api_key || ''
   const companiesState = useConsentCompanies({
     enabled: Boolean(consentUrl && sessionChecked && isLogged),
+    sessionToken,
     oauthParams,
   })
   const {companies} = companiesState
