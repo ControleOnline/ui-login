@@ -3,7 +3,7 @@ import test from 'node:test';
 import {createRequire} from 'node:module';
 
 const require = createRequire(import.meta.url);
-const {buildSsoLoginUrl, readSsoCallback, resolveSsoConfig, ssoCallbackUrl, startSsoLogin} = require('../../../react/utils/ssoLogin.js');
+const {buildSsoLoginUrl, readSsoCallback, rememberLogoutReason, resolveSsoConfig, ssoCallbackUrl, startSsoLogin, takeLogoutReason} = require('../../../react/utils/ssoLogin.js');
 
 const memoryStorage = () => {
   const data = new Map();
@@ -56,4 +56,17 @@ test('callback without code, with an error or with a foreign state is refused', 
   assert.deepEqual(readSsoCallback('?state=mine', storage), {error: 'missing_code'});
   storage.setItem('sso.state', 'mine');
   assert.deepEqual(readSsoCallback('?error=access_denied&state=mine', storage), {error: 'access_denied'});
+});
+
+test('"Sair" leaves a one-shot reason for the next redirect to the SSO front', () => {
+  const storage = memoryStorage();
+  rememberLogoutReason('local', storage);
+  assert.equal(takeLogoutReason(storage), 'logout');
+  assert.equal(takeLogoutReason(storage), '');
+  rememberLogoutReason('all', storage);
+  assert.equal(takeLogoutReason(storage), 'logout-all');
+  storage.setItem('sso.logout_reason', 'evil');
+  assert.equal(takeLogoutReason(storage), '');
+  assert.equal(takeLogoutReason(null), '');
+  assert.doesNotThrow(() => rememberLogoutReason('all', null));
 });

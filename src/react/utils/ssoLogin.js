@@ -7,6 +7,9 @@
 
 const STATE_KEY = 'sso.state';
 const CALLBACK_PATH = '/sso/callback';
+// Set by "Sair" (ssoLogOut), read once by the next redirect: reason=logout|logout-all on the SSO front.
+const LOGOUT_REASON_KEY = 'sso.logout_reason';
+const LOGOUT_REASONS = ['logout', 'logout-all'];
 const DEFAULT_AUTH_URL = 'https://auth.controleonline.com';
 
 const text = value => String(value ?? '').trim();
@@ -59,8 +62,26 @@ const readSsoCallback = (search, storage) => {
   return {code};
 };
 
+const rememberLogoutReason = (scope, storage) => {
+  try {
+    storage?.setItem?.(LOGOUT_REASON_KEY, scope === 'all' ? 'logout-all' : 'logout');
+  } catch {}
+};
+
+const takeLogoutReason = storage => {
+  try {
+    const reason = text(storage?.getItem?.(LOGOUT_REASON_KEY));
+    storage?.removeItem?.(LOGOUT_REASON_KEY);
+    return LOGOUT_REASONS.includes(reason) ? reason : '';
+  } catch {
+    return '';
+  }
+};
+
 module.exports = {
   CALLBACK_PATH,
+  rememberLogoutReason,
+  takeLogoutReason,
   buildSsoLoginUrl,
   readSsoCallback,
   resolveSsoConfig,

@@ -1,5 +1,6 @@
 import { api } from "@controleonline/ui-common/src/api";
 import { createSsoClient, isSsoSession, readSession } from "@controleonline/ui-common/src/utils/ssoSession";
+import { rememberLogoutReason } from "../../../react/utils/ssoLogin";
 import * as types from "./mutation_types";
 
 // Intentional logout must land on a clean SignInPage (no redirectRoute).
@@ -54,14 +55,36 @@ const normalizeStatusResponse = response =>
 const fetchPeopleStatus = peopleId => api.fetch(`people/${peopleId}`, {});
 
 
-const resolveAuthErrorMessage = (payloadOrError, fallback = "Credenciais inválidas") => {
-  if (!payloadOrError) return fallback;
+// Auth error texts are translation keys (store `auth`, type `message`), like the rest of the login:
+// the pt-BR text is the key (<= 64 chars) and the fallback while the row does not exist (app-community#2331).
+// Only these known keys go through the catalog; raw server messages are shown as they come.
+const AUTH_ERRORS = Object.freeze({
+  invalid: "Credenciais inválidas",
+  disabled: "Usuário desativado",
+  temporaryExpired: "Senha temporária expirada.",
+  temporaryExpiredHint: "Solicite uma nova recuperação de senha.",
+  ssoFailed: "Não foi possível entrar pelo login único",
+});
+
+const KNOWN_AUTH_ERRORS = Object.values(AUTH_ERRORS);
+
+const authText = key => global.t?.t?.("auth", "message", key) || key;
+
+const translateKnown = message =>
+  KNOWN_AUTH_ERRORS.includes(message) ? authText(message) : message;
+
+// Internal codes (sso_exchange_denied, sso_session_denied...) never reach the screen.
+const isInternalCode = message => /^sso_[a-z_]+$/.test(String(message || ""));
+
+const resolveAuthErrorMessage = (payloadOrError, fallback = AUTH_ERRORS.invalid) => {
+  const fallbackText = translateKnown(fallback);
+  if (!payloadOrError) return fallbackText;
 
   if (typeof payloadOrError === "string") {
     if (/desativado|disabled|USER_DISABLED/i.test(payloadOrError)) {
-      return "Usuário desativado";
+      return authText(AUTH_ERRORS.disabled);
     }
-    return payloadOrError || fallback;
+    return isInternalCode(payloadOrError) ? fallbackText : translateKnown(payloadOrError) || fallbackText;
   }
 
   const code = payloadOrError.code || payloadOrError?.response?.code;
@@ -72,17 +95,18 @@ const resolveAuthErrorMessage = (payloadOrError, fallback = "Credenciais inváli
     payloadOrError?.response?.message;
 
   if (code === "USER_DISABLED" || /desativado|disabled/i.test(String(error || ""))) {
-    return "Usuário desativado";
+    return authText(AUTH_ERRORS.disabled);
   }
 
   if (
     code === "TEMPORARY_PASSWORD_EXPIRED" ||
     /senha tempor[aá]ria expirada/i.test(String(error || ""))
   ) {
-    return "Senha temporária expirada. Solicite uma nova recuperação de senha.";
+    return `${authText(AUTH_ERRORS.temporaryExpired)} ${authText(AUTH_ERRORS.temporaryExpiredHint)}`;
   }
 
-  return error || fallback;
+  if (!error || isInternalCode(error)) return fallbackText;
+  return translateKnown(error);
 };
 
 export const signIn = ({ commit }, values) => {
@@ -93,13 +117,13 @@ export const signIn = ({ commit }, values) => {
     .fetch("token", { method: "POST", body: values })
     .then((data) => {
       if (!data || data.error) {
-        throw new Error(resolveAuthErrorMessage(data, "Credenciais inválidas"));
+        throw new Error(resolveAuthErrorMessage(data, AUTH_ERRORS.invalid));
       }
       if (data.active !== 1 || !data.api_key) {
         throw new Error(
           data.active === 0 || data.active === false
-            ? "Usuário desativado"
-            : "Credenciais inválidas"
+            ? AUTH_ERRORS.disabled
+            : AUTH_ERRORS.invalid
         );
       }
 
@@ -108,7 +132,7 @@ export const signIn = ({ commit }, values) => {
       return data;
     })
     .catch((e) => {
-      const message = resolveAuthErrorMessage(e, e?.message || "Credenciais inválidas");
+      const message = resolveAuthErrorMessage(e, e?.message || AUTH_ERRORS.invalid);
       commit(types.LOGIN_SET_ERROR, message);
       throw new Error(message);
     })
@@ -173,19 +197,19 @@ export const gSignIn = ({ commit }, values) => {
 
       if (response?.response?.success === false) {
         throw new Error(
-          resolveAuthErrorMessage(response.response, "Credenciais inválidas")
+          resolveAuthErrorMessage(response.response, AUTH_ERRORS.invalid)
         );
       }
 
       if (!user || user.error) {
-        throw new Error(resolveAuthErrorMessage(user, "Credenciais inválidas"));
+        throw new Error(resolveAuthErrorMessage(user, AUTH_ERRORS.invalid));
       }
 
       if ((user.active !== 1 && user.active !== true) || !user.api_key) {
         throw new Error(
           user.active === 0 || user.active === false
-            ? "Usuário desativado"
-            : "Credenciais inválidas"
+            ? AUTH_ERRORS.disabled
+            : AUTH_ERRORS.invalid
         );
       }
 
@@ -193,7 +217,7 @@ export const gSignIn = ({ commit }, values) => {
       return user;
     })
     .catch((e) => {
-      const message = resolveAuthErrorMessage(e, e?.message || "Credenciais inválidas");
+      const message = resolveAuthErrorMessage(e, e?.message || AUTH_ERRORS.invalid);
       commit(types.LOGIN_SET_ERROR, message);
       throw new Error(message);
     })
@@ -214,19 +238,19 @@ export const dSignIn = ({ commit }, values) => {
 
       if (response?.response?.success === false) {
         throw new Error(
-          resolveAuthErrorMessage(response.response, "Credenciais inválidas")
+          resolveAuthErrorMessage(response.response, AUTH_ERRORS.invalid)
         );
       }
 
       if (!user || user.error) {
-        throw new Error(resolveAuthErrorMessage(user, "Credenciais inválidas"));
+        throw new Error(resolveAuthErrorMessage(user, AUTH_ERRORS.invalid));
       }
 
       if ((user.active !== 1 && user.active !== true) || !user.api_key) {
         throw new Error(
           user.active === 0 || user.active === false
-            ? "Usuário desativado"
-            : "Credenciais inválidas"
+            ? AUTH_ERRORS.disabled
+            : AUTH_ERRORS.invalid
         );
       }
 
@@ -234,7 +258,7 @@ export const dSignIn = ({ commit }, values) => {
       return user;
     })
     .catch((e) => {
-      const message = resolveAuthErrorMessage(e, e?.message || "Credenciais inválidas");
+      const message = resolveAuthErrorMessage(e, e?.message || AUTH_ERRORS.invalid);
       commit(types.LOGIN_SET_ERROR, message);
       throw new Error(message);
     })
@@ -299,14 +323,14 @@ export const ssoSignIn = async ({ commit }, { code, redirectUri, authUrl }) => {
     localStorage.setItem("session", JSON.stringify({ token: answer.data.token, sso }));
     const session = normalizeStatusResponse(await api.fetch("sso/session", { method: "GET" }));
     if (!session?.id || !session?.people || !(session.active === 1 || session.active === true)) {
-      throw new Error(session?.active === 0 ? "Usuário desativado" : "sso_session_denied");
+      throw new Error(session?.active === 0 ? AUTH_ERRORS.disabled : "sso_session_denied");
     }
     const user = { ...session, token: answer.data.token, sso };
     logIn({ commit }, user);
     return user;
   } catch (e) {
     localStorage.removeItem("session");
-    const message = resolveAuthErrorMessage(e, "Não foi possível entrar pelo login único");
+    const message = resolveAuthErrorMessage(e, AUTH_ERRORS.ssoFailed);
     commit(types.LOGIN_SET_ERROR, message);
     throw new Error(message);
   } finally {
@@ -325,6 +349,9 @@ export const ssoLogOut = async (context, { scope = "local" } = {}) => {
       // offline: the refresh token stays revocable by the central logout of another app
     }
   }
+  // One-shot hint for the redirect to the SSO front: "Você saiu do app" / "Você saiu de todos os apps"
+  // instead of entering again with the central session that is still alive (local scope).
+  rememberLogoutReason(scope, globalThis.sessionStorage);
   logOut(context);
 };
 
