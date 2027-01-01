@@ -12,6 +12,9 @@ import {readSsoCallback, resolveSsoConfig, ssoCallbackUrl, startSsoLogin} from '
 
 const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
 
+// Texts are translation keys of the login store (`auth`); the pt-BR text is the key and the fallback.
+const tt = (type, key) => global.t?.t?.('auth', type, key) || key;
+
 export default function SsoCallbackPage({navigation}) {
   const authStore = useStore('auth');
   const themeStore = useStore('theme');
@@ -53,16 +56,16 @@ export default function SsoCallbackPage({navigation}) {
     <View style={styles.container}>
       {failed ? (
         <>
-          <Text style={styles.title}>Não foi possível entrar</Text>
-          <Text style={styles.text}>O retorno do login único expirou ou não é deste navegador.</Text>
+          <Text style={styles.title}>{tt('label', 'Não foi possível entrar')}</Text>
+          <Text style={styles.text}>{tt('message', 'O retorno do login único expirou ou não é deste navegador.')}</Text>
           <TouchableOpacity accessibilityRole="button" style={styles.button} onPress={retry}>
-            <Text style={styles.buttonText}>Entrar de novo</Text>
+            <Text style={styles.buttonText}>{tt('label', 'Entrar de novo')}</Text>
           </TouchableOpacity>
         </>
       ) : (
         <>
           <ActivityIndicator size="large" color={colors.buttonBackground} />
-          <Text style={styles.text}>Conectando…</Text>
+          <Text style={styles.text}>{tt('label', 'Conectando…')}</Text>
         </>
       )}
     </View>

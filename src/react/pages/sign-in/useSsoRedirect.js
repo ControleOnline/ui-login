@@ -7,7 +7,7 @@ import {Platform} from 'react-native';
 import {env as APP_ENV} from '@env';
 import {app_type} from '@appType';
 import {readSession} from '@controleonline/ui-common/src/utils/ssoSession';
-import {resolveSsoConfig, startSsoLogin} from '../../utils/ssoLogin';
+import {resolveSsoConfig, startSsoLogin, takeLogoutReason} from '../../utils/ssoLogin';
 
 export const useSsoRedirect = () => {
   const config = useMemo(() => resolveSsoConfig(APP_ENV), []);
@@ -16,13 +16,15 @@ export const useSsoRedirect = () => {
   useEffect(() => {
     if (!active) return;
     const previous = readSession();
+    // After "Sair" the SSO front shows "Você saiu" instead of entering again with the central session.
+    const loggedOut = takeLogoutReason(window.sessionStorage);
     window.location.assign(
       startSsoLogin({
         ssoUrl: config.ssoUrl,
         origin: window.location.origin,
         appType: app_type,
         appDomain: window.location.host,
-        reason: previous?.sso?.expired ? 'expired' : undefined,
+        reason: loggedOut || (previous?.sso?.expired ? 'expired' : undefined),
         email: previous?.sso?.expired ? previous?.email : undefined,
         storage: window.sessionStorage,
       }),
